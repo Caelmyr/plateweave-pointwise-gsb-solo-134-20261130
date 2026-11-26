@@ -1,0 +1,365 @@
+{
+  "box": {
+    "x": 49,
+    "y": 43,
+    "width": 684,
+    "height": 466
+  },
+  "line_start": [
+    164,
+    283
+  ],
+  "line_end": [
+    603,
+    283
+  ],
+  "scale": {
+    "origin": [
+      124,
+      376
+    ],
+    "end": [
+      324,
+      376
+    ],
+    "length_mm": 50
+  },
+  "placements": {
+    "cyan": [
+      1,
+      0,
+      0,
+      1,
+      -7,
+      6
+    ],
+    "magenta": [
+      1,
+      0,
+      0,
+      1,
+      6,
+      -3
+    ],
+    "yellow": [
+      1,
+      0,
+      0,
+      1,
+      -4,
+      -8
+    ]
+  },
+  "pairs": [
+    {
+      "base": [
+        71,
+        60
+      ],
+      "moving": [
+        78,
+        54
+      ],
+      "label": "P1"
+    },
+    {
+      "base": [
+        702,
+        65
+      ],
+      "moving": [
+        709,
+        59
+      ],
+      "label": "P2"
+    },
+    {
+      "base": [
+        74,
+        445
+      ],
+      "moving": [
+        81,
+        439
+      ],
+      "label": "P3"
+    },
+    {
+      "base": [
+        700,
+        447
+      ],
+      "moving": [
+        707,
+        441
+      ],
+      "label": "P4"
+    }
+  ],
+  "tool_options": {
+    "proof_placement": [
+      1,
+      0,
+      0,
+      1,
+      -3,
+      2
+    ]
+  },
+  "sample_presets": {
+    "marks": {
+      "box": {
+        "x": 45,
+        "y": 40,
+        "width": 689,
+        "height": 427
+      }
+    },
+    "paper": {
+      "box": {
+        "x": 128,
+        "y": 202,
+        "width": 44,
+        "height": 24
+      }
+    },
+    "strip": {
+      "box": {
+        "x": 448,
+        "y": 386,
+        "width": 210,
+        "height": 26
+      }
+    },
+    "edge": {
+      "box": {
+        "x": 462,
+        "y": 380,
+        "width": 150,
+        "height": 34
+      },
+      "line_start": [
+        478,
+        386
+      ],
+      "line_end": [
+        610,
+        386
+      ],
+      "options": {
+        "edge_direction": "falling",
+        "edge_half_width": 8,
+        "edge_contrast": 0.07
+      }
+    },
+    "screen": {
+      "box": {
+        "x": 131,
+        "y": 446,
+        "width": 136,
+        "height": 55
+      }
+    },
+    "dots": {
+      "box": {
+        "x": 131,
+        "y": 446,
+        "width": 136,
+        "height": 55
+      },
+      "options": {
+        "dot_luma_contrast": 0.1
+      }
+    },
+    "square": {
+      "box": {
+        "x": 479,
+        "y": 224,
+        "width": 97,
+        "height": 91
+      }
+    },
+    "profile": {
+      "box": {
+        "x": 145,
+        "y": 185,
+        "width": 477,
+        "height": 111
+      },
+      "line_start": [
+        150,
+        280
+      ],
+      "line_end": [
+        609,
+        280
+      ]
+    },
+    "strokes": {
+      "box": {
+        "x": 140,
+        "y": 192,
+        "width": 481,
+        "height": 29
+      },
+      "line_start": [
+        154,
+        199
+      ],
+      "line_end": [
+        611,
+        199
+      ]
+    },
+    "drift": {
+      "box": {
+        "x": 100,
+        "y": 70,
+        "width": 565,
+        "height": 342
+      }
+    },
+    "ruler": {
+      "box": {
+        "x": 120,
+        "y": 368,
+        "width": 211,
+        "height": 32
+      },
+      "line_start": [
+        124,
+        380
+      ],
+      "line_end": [
+        324,
+        380
+      ]
+    },
+    "limit": {
+      "options": {
+        "physical_limits": [
+          -17,
+          -80,
+          138,
+          -8
+        ]
+      }
+    },
+    "gridline": {
+      "options": {
+        "target_rows": 2,
+        "target_columns": 2,
+        "grid_points": [
+          [
+            71,
+            60
+          ],
+          [
+            702,
+            65
+          ],
+          [
+            74,
+            445
+          ],
+          [
+            700,
+            447
+          ]
+        ]
+      }
+    },
+    "ruledge": {
+      "box": {
+        "x": 144,
+        "y": 189,
+        "width": 438,
+        "height": 20
+      },
+      "line_start": [
+        166,
+        197
+      ],
+      "line_end": [
+        564,
+        197
+      ]
+    },
+    "fidaxis": {
+      "options": {
+        "fiducial_points": [
+          [
+            71,
+            60
+          ],
+          [
+            702,
+            65
+          ],
+          [
+            74,
+            445
+          ],
+          [
+            700,
+            447
+          ]
+        ]
+      }
+    },
+    "swatches": {
+      "box": {
+        "x": 445,
+        "y": 383,
+        "width": 218,
+        "height": 32
+      },
+      "line_start": [
+        449,
+        399
+      ],
+      "line_end": [
+        656,
+        399
+      ]
+    },
+    "frame": {
+      "box": {
+        "x": 120,
+        "y": 88,
+        "width": 535,
+        "height": 259
+      }
+    },
+    "margin": {
+      "box": {
+        "x": 120,
+        "y": 88,
+        "width": 535,
+        "height": 259
+      }
+    },
+    "color": {
+      "options": {
+        "source_role": "proof"
+      },
+      "moving_box": {
+        "x": 93,
+        "y": 87,
+        "width": 587,
+        "height": 251
+      }
+    },
+    "palette": {
+      "options": {
+        "source_role": "proof"
+      },
+      "moving_box": {
+        "x": 93,
+        "y": 87,
+        "width": 587,
+        "height": 251
+      }
+    }
+  }
+}

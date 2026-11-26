@@ -1,0 +1,21 @@
+name: plateweave137
+services:
+  bench:
+    build:
+      context: .
+      args:
+        PLATEWEAVE_PIP_INDEX: ${PLATEWEAVE_PIP_INDEX:-https://mirrors.cloud.tencent.com/pypi/simple}
+    image: solo137-plateweave:1.0
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${PLATEWEAVE_PORT:-19938}:8080"
+    volumes:
+      - press-library:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3)"]
+      interval: 7s
+      timeout: 4s
+      retries: 5
+volumes:
+  press-library:

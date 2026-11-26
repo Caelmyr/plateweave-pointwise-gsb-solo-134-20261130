@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PlateWeave · Press bench</title>
+  <link rel="stylesheet" href="/ui/bench.css">
+  <script src="/ui/bench.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="/" aria-label="PlateWeave home"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i></span><span>PlateWeave</span></a>
+    <span class="mast-divider"></span>
+    <span class="app-purpose">Press bench</span>
+    <div class="mast-actions">
+      <button id="open-job" class="quiet">Library</button>
+      <button id="job-settings" class="quiet" disabled>Ink setup</button>
+      <button id="new-job" class="quiet">New job</button>
+      <button id="load-demo" class="primary">Open sample</button>
+    </div>
+  </header>
+  <main>
+    <section class="workbar">
+      <div class="jobline">
+        <div class="job-label">Press job</div>
+        <h1 id="job-name">Open a press job</h1>
+        <p id="job-source"></p>
+      </div>
+      <div id="sources" class="sources" aria-label="Original image layers"></div>
+    </section>
+    <div class="workspace">
+      <nav class="toolbox" aria-label="Press inspections">
+        <div class="panel-title">Inspections</div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" placeholder="Find an inspection" aria-label="Find an inspection"></label>
+        <div id="groups" class="groups"></div>
+        <div id="tool-items" class="tool-items"></div>
+      </nav>
+      <section class="image-panel" aria-label="Source image">
+        <div class="image-tools">
+          <button data-mode="probe" class="active">Pixel</button>
+          <button data-mode="box">Frame</button>
+          <button data-mode="line">Line</button>
+          <button data-mode="scale">Ruler</button>
+          <button data-mode="pairs">Pair marks</button>
+          <span class="spacer"></span>
+          <button id="show-original" class="active">Original</button>
+          <button id="show-result">Preview</button>
+        </div>
+        <div id="stage" class="stage">
+          <div id="empty-stage" class="empty-stage">
+            <div class="unloaded-art" aria-hidden="true"></div>
+            <h2>Review a set of color plates</h2>
+            <p>Open the sample job or import your reference film and other originals.</p>
+            <button id="empty-demo" class="primary">Open sample</button>
+          </div>
+          <div id="image-wrap" class="image-wrap" hidden>
+            <img id="art-image" alt="Original reference plate" draggable="false">
+            <svg id="image-guide" aria-hidden="true"></svg>
+          </div>
+          <img id="preview-image" class="preview-image" alt="Measured preview" hidden>
+        </div>
+        <div id="stage-footer" class="stage-footer"><span id="selection-status">No original loaded</span><output id="pixel-values"></output></div>
+      </section>
+      <aside class="controls" aria-label="Current inspection settings">
+        <div class="panel-title current-label">Current inspection</div>
+        <h2 id="tool-title">Color plate composite</h2>
+        <p id="tool-summary"></p>
+        <form id="measure-form">
+          <div id="settings" class="fields"></div>
+          <div class="setup-buttons"><button id="preset" type="button">Use sample settings</button><button id="advanced" type="button">Advanced</button></div>
+          <textarea id="advanced-options" aria-label="Advanced JSON options" rows="7" hidden></textarea>
+          <button type="submit" id="measure" class="primary run">Measure</button>
+        </form>
+        <div id="notice" class="notice" role="status"></div>
+        <section id="retention" class="retention">
+          <h3>Keep this reading</h3>
+          <label for="reading-title" class="sr-only">Reading title</label>
+          <input type="text" id="reading-title" placeholder="Reading name">
+          <button id="save-reading" type="button">Save reading</button>
+          <div id="adopt-buttons" class="small-actions"></div>
+        </section>
+      </aside>
+    </div>
+    <section class="results-panel">
+      <div class="result-head"><h2 id="results-title">Measurements</h2><span id="source-summary"></span></div>
+      <div id="metrics" class="metrics" aria-live="polite"></div>
+      <div id="traces" class="traces"></div>
+      <div id="result-data" class="table-scroll"></div>
+      <p id="result-notes" class="result-notes"></p>
+    </section>
+    <section class="readings-panel">
+      <div class="result-head"><h2>Saved readings</h2><div class="small-actions"><button id="compare">Compare two</button><button id="bundle">Download selected</button></div></div>
+      <div id="saved-readings" class="saved-list"></div>
+    </section>
+  </main>
+  <dialog id="job-dialog">
+    <div class="dialog-head"><h2 id="dialog-title">Press library</h2><button id="close-dialog" aria-label="Close">×</button></div>
+    <div id="job-list" class="job-list"></div>
+    <form id="new-job-form" hidden>
+      <label>Job name<input id="new-title" required maxlength="90" value="Press check"></label>
+      <label>Reference film<input id="new-reference" type="file" accept="image/*" required></label>
+      <label>Blue film<input id="new-cyan" type="file" accept="image/*"></label>
+      <label>Berry film<input id="new-magenta" type="file" accept="image/*"></label>
+      <label>Gold film<input id="new-yellow" type="file" accept="image/*"></label>
+      <label>Actual proof photo<input id="new-proof" type="file" accept="image/*"></label>
+      <button class="primary" type="submit">Create press job</button>
+    </form>
+    <form id="settings-form" hidden>
+      <label>Job name<input id="edit-title" required maxlength="90"></label>
+      <div id="ink-controls"></div>
+      <label class="retain-guide"><input type="checkbox" id="retain-guide" checked> Keep the current frame, ruler and marked pairs for this job</label>
+      <button class="primary" type="submit">Save job setup</button>
+    </form>
+    <div id="dialog-notice" role="status"></div>
+  </dialog>
+  <input type="file" accept="image/*" id="attach-file" hidden>
+</body>
+</html>
