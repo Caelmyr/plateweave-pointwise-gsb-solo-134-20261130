@@ -74,7 +74,7 @@ async function task(action, working, dialog=false) {
 }
 function controlsBusy(){
   const locked = !state.doc || state.busy;
-  for (const selector of ["#measure","#preset","#show-result","#show-original","#save-reading","#bundle","#compare","#job-settings"]) {
+  for (const selector of ["#measure","#preset","#show-result","#show-original","#save-reading","#bundle","#compare","#job-settings","#verify-run"]) {
     const e=$(selector);
     e.disabled=locked||selector==="#save-reading"&&(!state.measure||state.measure.tool==="saved-compare")||selector==="#preset"&&!state.doc?.job.settings.sample_presets?.[state.tool];
   }
@@ -94,6 +94,7 @@ function selectTool(key) {
   $("#results-title").textContent="Measurements";
   $("#source-summary").textContent="";
   for (const id of ["#metrics","#traces","#result-data","#result-notes","#adopt-buttons"]) $(id).replaceChildren();
+  $("#verify-panel").hidden=true;
   status();
   if(state.doc && !["source_role","moving_role"].some((k)=>spec.fields.includes(k))) state.role="reference";
   renderTools();
@@ -429,6 +430,7 @@ async function measure(){
   const {result}=await request(path("/measure/"+state.tool),"POST",inputs);
   state.saved=null;
   $("#adopt-buttons").replaceChildren();
+  $("#verify-panel").hidden=true;
   renderResult(result);
   if(result.value.preview)await previewCurrent();
   else viewOriginal();
@@ -467,6 +469,79 @@ function showAdoption(entry){
     area.append(button);
   }
 }
+function metricCards(container,metrics){
+  container.replaceChildren();
+  for(const metric of metrics){
+    const card=node("div",null,"metric"),value=node("b",display(metric.value));
+    if(metric.units)value.append(node("small",metric.units));
+    card.append(node("span",metric.name),value);container.append(card);
+  }
+}
+function dataTable(container,rows){
+  container.replaceChildren();
+  if(!rows?.length)return;
+  const keys=[...new Set(rows.flatMap((row)=>Object.keys(row)))];
+  const table=node("table"),head=node("thead"),body=node("tbody"),labels=node("tr");
+  for(const k of keys)labels.append(node("th",k));
+  head.append(labels);
+  for(const row of rows){
+    const tr=node("tr");
+    for(const k of keys)tr.append(node("td",display(row[k])));
+    body.append(tr);
+  }
+  table.append(head,body);container.append(table);
+}
+function updateVerifyPanel(entry){
+  const panel=$("#verify-panel");
+  const show=Boolean(entry&&entry.tool==="wheel"&&state.doc);
+  panel.hidden=!show;
+  if(!show)return;
+  panel.classList.remove("accept","reject");
+  $("#verify-metrics").replaceChildren();
+  $("#verify-data").replaceChildren();
+  $("#verify-notes").textContent="";
+  renderVerifyLast(entry);
+}
+function renderVerifyLast(entry){
+  const summary=$("#verify-summary");
+  if(!entry.data.value?.qualified){
+    summary.textContent="This ticket signed no carriage setting, so it cannot be accepted.";
+    return;
+  }
+  const proof=state.doc?.job.assets.proof;
+  const parts=[`Signed setting ${entry.data.value.signed_setting} · right wheel center ${entry.data.value.right_wheel_center_mm} mm from the guide start.`];
+  const last=(state.doc.events||[]).find((e)=>e.event_type==="wheel_verified"&&e.details?.reading===entry.key);
+  if(last){
+    parts.push(`Last verified ${last.moment} against photo ${last.details.proof_asset}: midpoint ${last.details.observed_second_mark_mid_mm} mm, difference ${last.details.difference_mm} mm — ${last.details.accepted?"accepted":"not accepted"}.`);
+    if(proof&&last.details.proof_asset!==proof)parts.push("The returned photo changed since then — run Verify against the new photo before accepting this ticket.");
+  }else parts.push("Not verified yet.");
+  if(!proof)parts.push("Attach the returned first-piece photo as Actual proof photo, then run Verify.");
+  summary.textContent=parts.join(" ");
+}
+function renderVerification(v){
+  const panel=$("#verify-panel");
+  panel.classList.toggle("accept",v.accepted);
+  panel.classList.toggle("reject",!v.accepted);
+  metricCards($("#verify-metrics"),[
+    {name:"Verdict",value:v.accepted?"Accepted":"Not accepted"},
+    {name:"Observed 2nd mark midpoint",value:v.observed_second_mark_mid_mm,units:"mm"},
+    {name:"Signed right wheel center",value:v.right_wheel_center_mm,units:"mm"},
+    {name:"Difference",value:v.difference_mm,units:"mm"},
+    {name:"Tolerance",value:v.tolerance_mm,units:"mm"},
+    {name:"Complete marks read",value:v.complete_marks},
+  ]);
+  dataTable($("#verify-data"),v.marks);
+  $("#verify-notes").textContent=v.message+" The same Plate transfer line is rerun on the returned photo with the ticket's original guide and ruler.";
+  status(v.message,!v.accepted);
+}
+async function runVerify(){
+  const entry=state.saved;
+  if(!entry||entry.tool!=="wheel")throw new Error("Open a saved pressure wheel ticket first.");
+  const {verification,events}=await request(path(`/readings/${entry.key}/verify`),"POST",{});
+  state.doc.events=events;
+  renderVerification(verification);
+  renderVerifyLast(entry);
+}
 async function openReading(id){
   const {reading}=await request(path("/readings/"+id));
   selectTool(reading.tool);
@@ -475,6 +550,7 @@ async function openReading(id){
   renderOptions();
   renderResult(reading.data);
   showAdoption(reading);
+  updateVerifyPanel(reading);
   status("Showing saved measurements.");
 }
 async function saveReading(){
@@ -484,6 +560,7 @@ async function saveReading(){
   state.saved=reading;
   loadDocument(document,true);
   showAdoption(reading);
+  updateVerifyPanel(reading);
   if(reading.data.value.preview)await previewCurrent();
   status("Reading saved.");
 }
@@ -607,6 +684,7 @@ function hook(){
   $("#show-result").addEventListener("click",()=>task(async()=>{await previewCurrent();status("Preview ready.");},"Rendering preview"));
   $("#measure-form").addEventListener("submit",(e)=>{e.preventDefault();task(measure,"Reading original evidence");});
   $("#save-reading").addEventListener("click",()=>task(saveReading,"Saving reading"));
+  $("#verify-run").addEventListener("click",()=>task(runVerify,"Verifying returned photo"));
   $("#advanced").addEventListener("click",()=>{$("#advanced-options").hidden=!$("#advanced-options").hidden;});
   $("#preset").addEventListener("click",applyPreset);
   $("#load-demo").addEventListener("click",()=>task(demo,"Opening sample plates"));

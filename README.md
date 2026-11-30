@@ -5,9 +5,10 @@ PlateWeave compares independently scanned spot-color films. Open the synthetic N
 1. Select an original tab and mark a frame, line or known ruler span on the image. The Pixel tool reads the clicked original.
 2. Use **Registration marks** to inspect crosses, then **Paired registration fit** to mark the matching points yourself. The fit reports each supported source pair and its residual. Save and adopt the placement to use it in the composite and paired source tools.
 3. Use the **Film** inspections to measure coverage, overlap, closed openings, thin strokes, bridges or clear edges. **Color plate composite** previews the registered layers and keeps unobserved pixels transparent by default.
-4. Use the **Paper** and **Texture** tools to check a blank area, the control strip, actual luma transects and dot or screen structure. **Tone control strip**, **Paper base** and the screen examples have specific sample settings.
-5. Save work to the job. The library can compare two saved inspections or make a ZIP of their original bytes, PNG evidence, tables and reading files.
-6. Mark a ruler, then run **Press sheet** or **Matched film set**. Save the result to download the physical PDF or film bundle. Print at actual size and check the marked 25 mm span before relying on placement.
+4. Use the **Pressure wheel ticket** to sign one locked two-wheel carriage setting whose swept bands keep clear of every solid run on the Plate transfer line. Reopen the saved ticket and use **Verify returned photo** to read the first-piece wheel marks on the current Actual proof photo and check the second complete mark against the signed right wheel center.
+5. Use the **Paper** and **Texture** tools to check a blank area, the control strip, actual luma transects and dot or screen structure. **Tone control strip**, **Paper base** and the screen examples have specific sample settings.
+6. Save work to the job. The library can compare two saved inspections or make a ZIP of their original bytes, PNG evidence, tables and reading files.
+7. Mark a ruler, then run **Press sheet** or **Matched film set**. Save the result to download the physical PDF or film bundle. Print at actual size and check the marked 25 mm span before relying on placement.
 
 ## Run locally
 

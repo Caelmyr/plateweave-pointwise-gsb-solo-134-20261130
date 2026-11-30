@@ -177,6 +177,11 @@ def create_app():
         store.clear_adoption(key, body.get("revision"), purpose)
         return jsonify(bench.job_document(key))
 
+    @app.post("/api/jobs/<key>/readings/<rid>/verify")
+    def verify_reading(key, rid):
+        result = bench.verify_wheel_ticket(key, rid)
+        return jsonify(verification=result, events=store.history(store.job(key)))
+
     @app.get("/api/jobs/<key>/readings/<rid>/download/<kind>")
     def reading_download(key, rid, kind):
         return download(*bench.download(key, rid, kind))

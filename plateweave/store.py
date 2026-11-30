@@ -402,6 +402,12 @@ class Store:
         c.execute("INSERT INTO history(job,event_type,details,moment) VALUES(?,?,?,?)",
                   (key, event_type, json_bytes(details), timestamp()))
 
+    def log_event(self, key, event_type, details):
+        key_value(key, "job")
+        with self.edit() as c:
+            self.job(key, c)
+            self._event(c, key, event_type, details)
+
     def history(self, job, count=50):
         with self.read() as c:
             rows = c.execute("SELECT event,event_type,details,moment FROM history "

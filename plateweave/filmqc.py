@@ -121,26 +121,38 @@ def bridge_check(sources, setup, references):
     return reading, {role}
 
 
-def transfer_axis(sources, setup, references):
-    source = sources["reference"]
-    opts = setup.options
+def transfer_options(opts):
     half = opts.integer("transfer_half_width", 5, 0, 30)
     gate = opts.number("plate_threshold", .44, .03, .98)
     min_support = opts.number("transfer_axis_support", .60, 0.05, 1)
-    scale = references.get("reference", opts.number("paper_white", 0.96, .15, 1))
-    axis, x, y = line_grid(*setup.line, half)
+    choose = opts.number("solid_band_gate", 70, 5, 100)
+    return half, gate, min_support, choose
+
+
+def transfer_profile(source, line, box, half, gate, min_support, paper, choose):
+    """Scan one original along a guide and return solid ink runs between stations."""
+    axis, x, y = line_grid(*line, half)
     values, valid = sample(source, x, y)
-    box = setup.box
     valid &= (x >= box.x) & (x < box.right) & (y >= box.y) & (y < box.bottom)
-    mask = normalized_ink(values, scale, True) >= gate
+    mask = normalized_ink(values, paper, True) >= gate
     known = np.sum(valid, axis=0)
     good = known >= max(1, ceil(len(values) * min_support))
     require_support(good, 8, "The line has too few evidence-supported stations.")
     active = np.sum(mask & valid, axis=0)
     opt = np.full(len(axis), np.nan)
     np.divide(active * 100, known, out=opt, where=good)
-    choose = opts.number("solid_band_gate", 70, 5, 100)
     intervals = indices(good & (opt >= choose))
+    return axis, x, y, known, good, opt, intervals
+
+
+def transfer_axis(sources, setup, references):
+    source = sources["reference"]
+    opts = setup.options
+    half, gate, min_support, choose = transfer_options(opts)
+    scale = references.get("reference", opts.number("paper_white", 0.96, .15, 1))
+    box = setup.box
+    axis, x, y, known, good, opt, intervals = transfer_profile(
+        source, setup.line, box, half, gate, min_support, scale, choose)
     reading = Reading("transfer", "Plate transfer line", box)
     reading.metric("Valid line stations", int(np.count_nonzero(good)))
     reading.metric("Ink run count", len(intervals))

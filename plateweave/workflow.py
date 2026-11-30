@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import calibration, colorwork, detail, distortion, edge, filmqc, paper, press, pressmarks, production, proofqc, register, separations, witness
+from . import calibration, carriage, colorwork, detail, distortion, edge, filmqc, paper, press, pressmarks, production, proofqc, register, separations, witness
 from .export import data_csv, docket_image, native_proof, sheet_pdf, sheet_preview
 from .model import Affine, BenchError, Box, Options, Point, Setup, finite, scalar, text
 from .pixels import png_bytes
@@ -64,6 +64,7 @@ TOOLS = (
     Inspection("ladder", "Exposure threshold ladder", "Film", "Compare plate coverage over selected gates.", ("source_role", "ladder_start", "ladder_end", "ladder_steps", "film_soft_band"), "paper", filmqc.transfer_ladder),
     Inspection("bridges", "Fragile film bridges", "Film", "Locate film islands relying on narrow connections.", ("source_role", "plate_threshold", "bridge_radius", "bridge_area"), "paper", filmqc.bridge_check),
     Inspection("transfer", "Plate transfer line", "Film", "Read supported solid runs and occupancy across a guide.", ("plate_threshold", "transfer_half_width", "transfer_axis_support", "solid_band_gate"), "paper", filmqc.transfer_axis),
+    Inspection("wheel", "Pressure wheel ticket", "Film", "Sign one locked two-wheel carriage setting that clears every solid run on the guide.", ("plate_threshold", "transfer_half_width", "transfer_axis_support", "solid_band_gate"), "paper", carriage.wheel_ticket),
     Inspection("specks", "Film speckle count", "Film", "Count small evidenced ink islands away from missing edges.", ("source_role", "plate_threshold", "speckle_min", "speckle_max"), "paper", filmqc.speckle),
     Inspection("filmmap", "Film exposure stations", "Film", "Measure clear, solid and unresolved exposure samples in each station.", ("source_role", "film_columns", "film_rows", "film_solid_gate", "film_clear_gate", "film_station_support", "film_margin_gate"), "paper", filmqc.film_cells),
     Inspection("frame", "Frame size and skew", "Output", "Read original frame geometry against the known frame dimensions.", ("frame_target_width", "frame_target_height", "frame_side_tolerance", "ruler"), "sources", pressmarks.register_frame),
@@ -288,6 +289,22 @@ class Bench:
         tool = tool_record("overlay")
         setup, sources, adopted, papers = self._context(job, inputs, tool, load_all=True)
         return separations.paint_probe(job, sources, setup, adopted, papers.get("reference"), pt)
+
+    def verify_wheel_ticket(self, job_key, reading_id):
+        job = self.store.job(job_key)
+        entry = self.store.reading(job.key, reading_id)
+        if entry["tool"] != "wheel":
+            raise BenchError("Only a saved pressure wheel ticket can be verified this way.")
+        if "proof" not in job.assets:
+            raise BenchError("Attach the returned first-piece photo as the Actual proof photo "
+                             "before verifying this ticket.")
+        proof = self.store.source(job.assets["proof"])
+        result = carriage.verify_ticket(job, entry, proof)
+        self.store.log_event(job.key, "wheel_verified", {
+            "reading": entry["key"], "proof_asset": result["proof_asset"],
+            "observed_second_mark_mid_mm": result["observed_second_mark_mid_mm"],
+            "difference_mm": result["difference_mm"], "accepted": result["accepted"]})
+        return result
 
     def download(self, job_key, reading_id, kind):
         job = self.store.job(job_key)
